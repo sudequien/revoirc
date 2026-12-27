@@ -2,6 +2,7 @@
 
 - Optimized for recent Android versions
 - Fixed vibration issues
+- Fixed wakelock and Background battery management
 - Minimum version: Android 5.x
 - Multiple languages ​​included (including Spanish, English, French, Portuguese, Polish, Chinese, Japanese, and Korean)
 - IRC-style color-coded user display
