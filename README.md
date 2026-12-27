@@ -1,4 +1,4 @@
-Application Features
+**Application Features**
 
 - Optimized for recent Android versions
 - Fixed vibration issues
