@@ -48,12 +48,12 @@ public class PoolSerialExecutor implements ExecutorService {
         synchronized (this) {
             mQueue.add(runnable);
             if (mQueuedMainTask.compareAndSet(false, true)) {
-                mParentExecutor.execute(mRunTasksRunnable);
+                mParentExecutor.execute(this::runTasks);
             }
         }
     }
 
-    private final Runnable mRunTasksRunnable = () -> {
+    private void runTasks() {
         mRunningTasks.incrementAndGet();
         try {
             while (true) {
@@ -66,14 +66,26 @@ public class PoolSerialExecutor implements ExecutorService {
                     runnable = mQueue.remove();
                 }
                 if (!mShutdown.get()) {
-                    runnable.run();
+                    try {
+                        runnable.run();
+                    } catch (Throwable t) {
+                        android.util.Log.e("PoolSerialExecutor", "Uncaught exception in task", t);
+                    }
                 }
             }
         } finally {
+            synchronized (this) {
+                if (mQueue.isEmpty()) {
+                    mQueuedMainTask.set(false);
+                } else {
+                    // If worker exited abruptly, ensure another worker is started if queue is non-empty
+                    mParentExecutor.execute(this::runTasks);
+                }
+            }
             mRunningTasks.decrementAndGet();
             checkTermination();
         }
-    };
+    }
 
     private void checkTermination() {
         if (mShutdown.get() && mQueue.isEmpty() && !mQueuedMainTask.get() && mRunningTasks.get() == 0) {
@@ -121,13 +133,9 @@ public class PoolSerialExecutor implements ExecutorService {
         if (mShutdown.get()) {
             throw new IllegalStateException("Executor has been shutdown");
         }
-        return mParentExecutor.submit(() -> {
-            synchronized (this) {
-                mQueue.add(() -> {}
-); // dummy to trigger execution
-            }
-            return task.call();
-        });
+        java.util.concurrent.FutureTask<T> futureTask = new java.util.concurrent.FutureTask<>(task);
+        execute(futureTask);
+        return futureTask;
     }
 
     @Override

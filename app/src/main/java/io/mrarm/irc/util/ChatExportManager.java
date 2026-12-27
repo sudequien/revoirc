@@ -391,11 +391,11 @@ public class ChatExportManager {
 
     private static String escapeHtml(String str) {
         if (str == null) return "";
-        return str.replace("&", "&")
-                .replace("<", "<")
-                .replace(">", ">")
-                .replace("\"", "\"")
-                .replace("'", "'");
+        return str.replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;")
+                .replace("'", "&#39;");
     }
 
     private static void zipDirectory(File inputDir, File outputZip) throws ZipException {

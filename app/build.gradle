@@ -8,8 +8,8 @@ android {
         applicationId "io.mrarm.irc"
         minSdkVersion 21
         targetSdkVersion 34
-        versionCode 45
-        versionName "1.6"
+        versionCode 202701
+        versionName "2027.01"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary true

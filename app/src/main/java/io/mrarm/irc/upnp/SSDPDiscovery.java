@@ -82,8 +82,6 @@ public class SSDPDiscovery {
             String decoded = new String(mReceiveBuffer, 0, mReceivePacket.getLength(), StandardCharsets.UTF_8);
             if (!decoded.startsWith("HTTP/1.1 200 OK\r\n")) {
                 Log.w("SSDP", "Ignoring non-search SSDP response");
-                if (mReceiveTimeout <= 0)
-                    return null;
                 continue;
             }
             int i = 17;

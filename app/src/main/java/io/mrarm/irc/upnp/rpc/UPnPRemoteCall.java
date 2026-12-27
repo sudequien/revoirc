@@ -95,7 +95,16 @@ public abstract class UPnPRemoteCall {
             } catch (ParserConfigurationException e) {
                 throw new RuntimeException(e);
             }
-            if (!ret.getDocumentElement().getLocalName().equals("Envelope"))
+            Element docElement = ret.getDocumentElement();
+            if (docElement == null)
+                throw new IOException("Invalid reply: empty XML document");
+            String rootLocalName = docElement.getLocalName();
+            if (rootLocalName == null) {
+                rootLocalName = docElement.getNodeName();
+                if (rootLocalName != null && rootLocalName.contains(":"))
+                    rootLocalName = rootLocalName.substring(rootLocalName.indexOf(':') + 1);
+            }
+            if (!"Envelope".equalsIgnoreCase(rootLocalName))
                 throw new IOException("Invalid reply");
             Element body = XMLParseHelper.findChildElement(ret.getDocumentElement(), "Body");
             Element fault = XMLParseHelper.findChildElement(body, "Fault");

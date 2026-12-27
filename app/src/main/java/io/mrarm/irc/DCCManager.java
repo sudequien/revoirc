@@ -107,22 +107,28 @@ public class DCCManager implements DCCServerManager.UploadListener, DCCClient.Cl
     private boolean mUseSystemDirectoryViaControlResolver;
     private boolean mHasSystemDirectoryAccess;
     private final DCCNotificationManager mNotificationManager;
-    private final ExecutorService mExecutor = new ThreadPoolExecutor(
-            2,  // core pool size
-            8,  // maximum pool size
-            60L, TimeUnit.SECONDS,  // keep-alive time
-            new LinkedBlockingQueue<>(),
-            new ThreadFactory() {
-                private final AtomicInteger mCount = new AtomicInteger(1);
-                @Override
-                public Thread newThread(Runnable r) {
-                    Thread t = new Thread(r, "DCCManager-Worker-" + mCount.getAndIncrement());
-                    t.setDaemon(true);
-                    return t;
-                }
-            },
-            new ThreadPoolExecutor.AbortPolicy()
-    );
+    private final ExecutorService mExecutor;
+
+    {
+        ThreadPoolExecutor executor = new ThreadPoolExecutor(
+                8,  // core pool size
+                8,  // maximum pool size
+                60L, TimeUnit.SECONDS,  // keep-alive time
+                new LinkedBlockingQueue<>(),
+                new ThreadFactory() {
+                    private final AtomicInteger mCount = new AtomicInteger(1);
+                    @Override
+                    public Thread newThread(Runnable r) {
+                        Thread t = new Thread(r, "DCCManager-Worker-" + mCount.getAndIncrement());
+                        t.setDaemon(true);
+                        return t;
+                    }
+                },
+                new ThreadPoolExecutor.AbortPolicy()
+        );
+        executor.allowCoreThreadTimeOut(true);
+        mExecutor = executor;
+    }
 
     private final Handler mHandler = new Handler(Looper.getMainLooper());
 

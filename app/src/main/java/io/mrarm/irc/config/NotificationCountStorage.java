@@ -57,7 +57,7 @@ public class NotificationCountStorage implements AutoCloseable {
     private Map<UUID, Map<String, Integer>> mChangeQueue;
     private boolean mClosed = false;
     // Latch for database initialization synchronization
-    private CountDownLatch mDatabaseInitLatch = new CountDownLatch(1);
+    private final CountDownLatch mDatabaseInitLatch = new CountDownLatch(1);
 
     public NotificationCountStorage(String path) {
         mPath = path;
@@ -75,9 +75,6 @@ public class NotificationCountStorage implements AutoCloseable {
                 mHandlerThread = new HandlerThread("NotificationCountStorage Thread");
                 mHandlerThread.start();
                 mHandler = new Handler(mHandlerThread.getLooper());
-            }
-            if (mDatabaseInitLatch == null || mDatabaseInitLatch.getCount() == 0) {
-                mDatabaseInitLatch = new CountDownLatch(1);
             }
             if (mDatabase != null && mDatabase.isOpen()) {
                 mDatabaseInitLatch.countDown();
@@ -205,8 +202,10 @@ public class NotificationCountStorage implements AutoCloseable {
     }
 
     private int getChannelCounter(UUID server, String channel) {
+        if (!waitForDatabase())
+            return 0;
         synchronized (mDatabaseLock) {
-            if (!waitForDatabase())
+            if (mDatabase == null || !mDatabase.isOpen())
                 return 0;
             mGetNotificationCountStatement.bindString(1, server.toString());
             mGetNotificationCountStatement.bindString(2, channel);
@@ -222,8 +221,10 @@ public class NotificationCountStorage implements AutoCloseable {
     }
 
     private void incrementChannelCounter(UUID server, String channel, int i) {
+        if (!waitForDatabase())
+            return;
         synchronized (mDatabaseLock) {
-            if (!waitForDatabase())
+            if (mDatabase == null || !mDatabase.isOpen())
                 return;
             mIncrementNotificationCountStatement.bindString(1, server.toString());
             mIncrementNotificationCountStatement.bindString(2, channel);
@@ -242,8 +243,10 @@ public class NotificationCountStorage implements AutoCloseable {
     }
 
     private void resetChannelCounter(UUID server, String channel) {
+        if (!waitForDatabase())
+            return;
         synchronized (mDatabaseLock) {
-            if (!waitForDatabase())
+            if (mDatabase == null || !mDatabase.isOpen())
                 return;
             mDatabase.execSQL("DELETE FROM 'notification_count' WHERE server=?1 AND channel=?2",
                     new Object[]{server.toString(), channel});
@@ -251,8 +254,10 @@ public class NotificationCountStorage implements AutoCloseable {
     }
 
     private void removeServerCounters(UUID server) {
+        if (!waitForDatabase())
+            return;
         synchronized (mDatabaseLock) {
-            if (!waitForDatabase())
+            if (mDatabase == null || !mDatabase.isOpen())
                 return;
             mDatabase.execSQL("DELETE FROM 'notification_count' WHERE server=?1",
                     new Object[]{server.toString()});
@@ -260,8 +265,10 @@ public class NotificationCountStorage implements AutoCloseable {
     }
 
     private String getFirstMessageId(UUID server, String channel) {
+        if (!waitForDatabase())
+            return null;
         synchronized (mDatabaseLock) {
-            if (!waitForDatabase())
+            if (mDatabase == null || !mDatabase.isOpen())
                 return null;
             mGetFirstMessageIdStatement.bindString(1, server.toString());
             mGetFirstMessageIdStatement.bindString(2, channel);
@@ -277,8 +284,10 @@ public class NotificationCountStorage implements AutoCloseable {
     }
 
     private void setFirstMessageId(UUID server, String channel, String messageId) {
+        if (!waitForDatabase())
+            return;
         synchronized (mDatabaseLock) {
-            if (!waitForDatabase())
+            if (mDatabase == null || !mDatabase.isOpen())
                 return;
             mSetFirstMessageIdStatement.bindString(1, server.toString());
             mSetFirstMessageIdStatement.bindString(2, channel);
@@ -297,8 +306,10 @@ public class NotificationCountStorage implements AutoCloseable {
     }
 
     private void resetFirstMessageId(UUID server, String channel) {
+        if (!waitForDatabase())
+            return;
         synchronized (mDatabaseLock) {
-            if (!waitForDatabase())
+            if (mDatabase == null || !mDatabase.isOpen())
                 return;
             mResetFirstMessageIdStatement.bindString(1, server.toString());
             mResetFirstMessageIdStatement.bindString(2, channel);
