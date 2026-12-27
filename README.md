@@ -13,7 +13,7 @@
 - Fixed wakelock and Background battery management
 - Background execution status check
 - Removed the "theme" option and replaced it with a "top area style" setting
-- Export logs in TXT and HTML format (as a ZIP file); short-press > channels or private messages, long-press > channels only
+- Export logs in TXT and HTML format (as a ZIP file); short-press > channels and private messages, long-press > channels only
 
 **Usuarios de Chatzona/Chateagratis/Chatsfree**<br>
 Es necesario tener un usuario registrado e iniciar sesión con usuario contraseña, para poder conectarse a ese servidor, El mod incluye parches específicos para la conexión automática de canales: una vez indiques el/los canales a los que quieres unirte, debería entrar solo al conectarse (pasado unos segundos).
