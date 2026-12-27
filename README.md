@@ -2,7 +2,6 @@
 
 - Optimized for recent Android versions
 - Fixed vibration issues
-- Fixed wakelock and Background battery management
 - Minimum version: Android 5.x
 - Multiple languages ​​included (including Spanish, English, French, Portuguese, Polish, Chinese, Japanese, and Korean)
 - IRC-style color-coded user display
@@ -11,6 +10,7 @@
 - Automatic closing of private message windows when the recipient leaves the channel
 - Notification message when the recipient of a private message leaves the channel
 - Delay for sending private messages
+- Fixed wakelock and Background battery management
 - Background execution status check
 - Removed the "theme" option and replaced it with a "top area style" setting
 - Export logs in TXT and HTML format (as a ZIP file); short-press > channels or private messages, long-press > channels only
